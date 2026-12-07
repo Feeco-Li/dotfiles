@@ -1,0 +1,15 @@
+# Chawan configuration — see `man cha-config` for all options.
+
+[buffer]
+images = true      # inline images (also requires display.image-mode)
+scripting = false  # JavaScript off globally; enable per site via [[siteconf]]
+cookie = true      # read cookies but don't persist them; use "save" to persist
+styling = true     # apply site (author) CSS
+
+[display]
+image-mode = "kitty"      # auto / none / sixel / kitty
+color-mode = "true-color" # auto / monochrome / ansi / eight-bit / true-color
+
+[encoding]
+# Tried in order until a document decodes cleanly.
+document-charset = ["utf-8", "gbk", "big5"]

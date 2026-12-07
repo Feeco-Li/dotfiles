@@ -1582,7 +1582,7 @@ doc() {
         return 1
     fi
 
-    w3m "$all_html"
+    cha "$all_html"
 }
 
 # Interactive Docker CLI browser — fuzzy searches every docker command and

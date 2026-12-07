@@ -5,10 +5,12 @@ images = true      # inline images (also requires display.image-mode)
 scripting = false  # JavaScript off globally; enable per site via [[siteconf]]
 cookie = true      # read cookies but don't persist them; use "save" to persist
 styling = true     # apply site (author) CSS
+user-style = "@import 'themes/mono-black.css';"  # theme: swap file in ./themes/
 
 [display]
 image-mode = "kitty"      # auto / none / sixel / kitty
 color-mode = "true-color" # auto / monochrome / ansi / eight-bit / true-color
+highlight-color = "#808080"  # search/mark highlight (theme accent)
 
 [encoding]
 # Tried in order until a document decodes cleanly.

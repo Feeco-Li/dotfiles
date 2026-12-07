@@ -1,0 +1,12 @@
+/* Gruvbox Dark — forced on all sites */
+html, body { background-color: #282828 !important; color: #ebdbb2 !important; }
+* { background-color: transparent !important; color: #ebdbb2 !important; border-color: #504945 !important; }
+a[href], a[href] * { color: #83a598 !important; }
+a[href]:visited, a[href]:visited * { color: #d3869b !important; }
+a[href]:hover, a[href]:hover * { color: #8ec07c !important; }
+h1, h2, h3, h4, h5, h6, h1 *, h2 *, h3 *, h4 *, h5 *, h6 * { color: #fabd2f !important; }
+pre, code, kbd, samp, pre *, code * { background-color: #3c3836 !important; color: #b8bb26 !important; }
+blockquote, blockquote * { color: #a89984 !important; }
+mark { background-color: #fabd2f !important; color: #282828 !important; }
+input, textarea, select, button { background-color: #3c3836 !important; color: #ebdbb2 !important; }
+th { color: #fe8019 !important; }

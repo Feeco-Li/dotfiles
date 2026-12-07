@@ -1,0 +1,36 @@
+/* Mono Black — near-pure black (#010101, so Chawan does not treat it as the
+ * transparent terminal default), white text. Inline components use greys. */
+
+/* base */
+html, body { background-color: #010101 !important; color: #ffffff !important; }
+* { background-color: transparent !important; color: #ffffff !important; border-color: #ffffff !important; }
+h1, h2, h3, h4, h5, h6, th { font-weight: bold !important; }
+
+/* links */
+a[href], a[href] * { color: #ffd700 !important; text-decoration: underline !important; }
+a[href]:visited, a[href]:visited * { color: #b8a040 !important; }
+a[href]:hover, a[href]:hover * { background-color: #3a3a3a !important; }
+
+/* code-like inline elements */
+code, kbd, samp, tt, var, pre, pre * { background-color: #1c1c1c !important; }
+kbd { background-color: #2e2e2e !important; font-weight: bold !important; }
+
+/* text-level semantics */
+mark { background-color: #ffffff !important; color: #010101 !important; }
+del, s, strike, del *, s * { color: #8a8a8a !important; text-decoration: line-through !important; }
+ins, u { text-decoration: underline !important; }
+small, sub, sup, figcaption, caption { color: #b0b0b0 !important; }
+abbr[title] { text-decoration: underline dotted !important; }
+blockquote, blockquote *, q, cite { color: #c8c8c8 !important; }
+em, i, dfn { font-style: italic !important; }
+strong, b { font-weight: bold !important; }
+
+/* form controls — note: Chawan forces red text + bracket colour on <input>
+ * with !important in its built-in stylesheet, which user CSS cannot override. */
+input, textarea, select, button { background-color: #262626 !important; color: #ffffff !important; }
+input[type="submit"], input[type="button"], input[type="reset"], button { background-color: #3a3a3a !important; font-weight: bold !important; }
+input::placeholder, textarea::placeholder { color: #8a8a8a !important; }
+input:disabled, textarea:disabled, select:disabled, button:disabled { color: #6a6a6a !important; }
+
+/* misc */
+hr { color: #4a4a4a !important; border-color: #4a4a4a !important; }

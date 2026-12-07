@@ -191,8 +191,6 @@ system_update
 # Command line tools
 print_header "Command Line Tools"
 install_apt kitty
-install_apt w3m
-install_apt w3m-img
 install_apt fzf
 install_apt fd-find
 install_apt git
@@ -220,6 +218,19 @@ install_apt fastfetch
 install_apt picom
 install_apt evremap
 install_apt expect
+
+# Chawan (terminal web browser)
+CHAWAN_VERSION="0.5.4"
+if command_exists cha; then
+    echo -e "${GREEN}✓${NC} chawan is already installed"
+else
+    echo -e "${YELLOW}→${NC} Installing chawan ${CHAWAN_VERSION}..."
+    CHAWAN_DEB=$(mktemp --suffix=.deb)
+    curl -fsSL -o "$CHAWAN_DEB" \
+        "https://git.sr.ht/~bptato/chawan/refs/download/v${CHAWAN_VERSION}/chawan-${CHAWAN_VERSION//./-}-amd64.deb" \
+        && sudo apt install -y "$CHAWAN_DEB"
+    rm -f "$CHAWAN_DEB"
+fi
 
 # email aerc
 install_apt aerc

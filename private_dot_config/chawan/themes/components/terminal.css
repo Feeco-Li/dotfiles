@@ -1,0 +1,27 @@
+/* Component theme: Terminal palette — uses your terminal's own 16 ANSI colours
+ * via -cha-ansi(), so it follows whatever kitty/alacritty colour scheme is set.
+ * (red/yellow avoided: those belong to the locked headings/links) */
+a[href]:hover, a[href]:hover * { background-color: -cha-ansi(bright-black) !important; }
+
+code, samp, tt, var, pre, pre * { color: -cha-ansi(green) !important; }
+kbd { background-color: -cha-ansi(bright-black) !important; color: -cha-ansi(bright-white) !important; font-weight: bold !important; }
+
+strong, b { color: -cha-ansi(bright-magenta) !important; font-weight: bold !important; }
+em, i, dfn { color: -cha-ansi(magenta) !important; font-style: italic !important; }
+mark { background-color: -cha-ansi(cyan) !important; color: -cha-ansi(black) !important; }
+del, s, strike, del *, s * { color: -cha-ansi(bright-black) !important; text-decoration: line-through !important; }
+ins, u { color: -cha-ansi(bright-green) !important; text-decoration: underline !important; }
+small, sub, sup, figcaption, caption { color: -cha-ansi(white) !important; }
+abbr[title] { color: -cha-ansi(bright-cyan) !important; text-decoration: underline dotted !important; }
+blockquote, blockquote *, q, cite { color: -cha-ansi(cyan) !important; font-style: italic !important; }
+
+li::marker { color: -cha-ansi(bright-blue) !important; }
+dt { color: -cha-ansi(bright-cyan) !important; font-weight: bold !important; }
+th { color: -cha-ansi(bright-blue) !important; font-weight: bold !important; }
+table, th, td, hr { border-color: -cha-ansi(bright-black) !important; }
+hr { color: -cha-ansi(bright-black) !important; }
+
+input, textarea, select, button { color: -cha-ansi(bright-white) !important; }
+input[type="submit"], input[type="button"], input[type="reset"], button { background-color: -cha-ansi(blue) !important; color: -cha-ansi(bright-white) !important; font-weight: bold !important; }
+input::placeholder, textarea::placeholder { color: -cha-ansi(bright-black) !important; }
+input:disabled, textarea:disabled, select:disabled, button:disabled { color: -cha-ansi(bright-black) !important; }

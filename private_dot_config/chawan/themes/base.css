@@ -1,0 +1,12 @@
+/* LOCKED base — colours chosen by the user; component themes never change these.
+ *   page background : transparent (terminal shows through; solid alt: #010101)
+ *   text            : #ffffff
+ *   links           : #ffd700 underlined (visited #b8a040)
+ *   headings        : #ff0000 bold
+ */
+html, body { background-color: transparent !important; color: #ffffff !important; }
+* { background-color: transparent !important; color: #ffffff !important; border-color: #ffffff !important; }
+h1, h2, h3, h4, h5, h6 { font-weight: bold !important; }
+h1, h2, h3, h4, h5, h6, h1 *, h2 *, h3 *, h4 *, h5 *, h6 * { color: #ff0000 !important; }
+a[href], a[href] * { color: #ffd700 !important; text-decoration: underline !important; }
+a[href]:visited, a[href]:visited * { color: #b8a040 !important; }

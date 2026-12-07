@@ -18,3 +18,8 @@ highlight-color = "-cha-ansi(bright-cyan)"  # search/mark highlight (component t
 [encoding]
 # Tried in order until a document decodes cleanly.
 document-charset = ["utf-8", "gbk", "big5"]
+
+[page]
+# Scroll by half a page (defaults: J/K scroll one line; C-d/C-u still work too)
+'J' = 'halfPageDown'
+'K' = 'halfPageUp'

@@ -17,7 +17,6 @@
 #  TEMP & MISC LAUNCHERS
 #=======================================================================
 # Temporary aliases and launchers for specific applications.
-alias t3='npm create t3-app@latest'
 alias disableKeyboard='xinput disable 13 '
 alias enableKeyboard='xinput enable 13'
 alias enableTapOnClick='xinput set-prop "$(xinput list --name-only | grep -i Touchpad | head -1)" "libinput Tapping Enabled" 1'
@@ -33,9 +32,6 @@ alias v='nvim'
 alias vv='nvim .'
 alias cc='claude --chrome'
 alias r='yazi'
-alias e='aerc'
-alias api='resterm'
-alias database='gobang'
 alias f='tmux a' 
 alias c='clear'
 alias h='cd $HOME && clear'
@@ -44,9 +40,7 @@ alias s='cdf'
 alias ss='cdf && yazi'
 alias clear='clear && tmux clear-history'
 alias ls='ls -lAhvFis --color=always --group-directories-first --time-style="+%Y-%m-%d %H:%M"'
-alias top='btop'
 alias t='btop'
-p() { if [ $# -eq 0 ]; then echo "usage: p <command>"; return 1; fi; unbuffer "$@" 2>&1 | less -RiFS --use-color --color=Sky; }
 alias tree='tree -a'
 alias process='ps -ef | grep'
 alias biggestFile='find . -type f -exec du -h {} + | sort -hr | head -20'
@@ -229,24 +223,6 @@ fh() {
     echo "$cmd"
   fi
 }
-
-# mark current directory as marked list
-mm() {
-    echo "$PWD" >> "$HOME/.marked_directories"
-    echo "Marked: $PWD"
-}
-
-# search marked list with fzf
-lm() {
-    if [[ ! -f "$HOME/.marked_directories" ]]; then
-        echo "No directories marked yet."
-        return 1
-    fi
-    local dir
-    dir=$(cat "$HOME/.marked_directories" | fzf)
-    [[ -n "$dir" ]] && cd "$dir" && echo "Changed directory to: $dir"
-}
-
 
 #=======================================================================
 #  NETWORKING

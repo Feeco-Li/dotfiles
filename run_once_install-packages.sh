@@ -427,14 +427,6 @@ fi
 # Install go
 install_snap go
 
-# resterm
-print_header "resterm"
-if command_exists resterm; then
-    echo -e "${GREEN}✓${NC} resterm is already installed"
-else
-    echo -e "${YELLOW}→${NC} Installing resterm..."
-    curl -fsSL https://raw.githubusercontent.com/unkn0wn-root/resterm/main/install.sh | bash
-fi
 # Cleanup
 cleanup_system
 

@@ -39,9 +39,40 @@ alias q='exit'
 alias s='cdf'
 alias ss='cdf && yazi'
 alias clear='clear && tmux clear-history'
-alias ls='ls -lAhvFis --color=always --group-directories-first --time-style="+%Y-%m-%d %H:%M"'
 alias t='btop'
-alias tree='tree -a'
+# tree: colorful tree -- red dirs, colored perms/size/date, files colored by extension
+#   size: B grey, K green, M yellow, G+ red   date: today bright, this year cyan, older dim
+#   extra args pass through, e.g.  tree -L 2   tree --du   tree --gitignore
+unalias ls 2>/dev/null
+function ls {
+    local lsc='rs=0:di=01;31:ln=01;36:or=01;31;40:ex=01;32:fi=0'
+    lsc+=':*.sh=32:*.bash=32:*.zsh=32:*.fish=32'
+    lsc+=':*.py=33:*.rs=38;5;208:*.go=36:*.c=34:*.h=34:*.cpp=34:*.hpp=34:*.java=38;5;166'
+    lsc+=':*.js=93:*.mjs=93:*.cjs=93:*.ts=94:*.tsx=94:*.jsx=93:*.vue=92:*.svelte=38;5;202'
+    lsc+=':*.html=38;5;202:*.css=35:*.scss=35'
+    lsc+=':*.json=38;5;178:*.toml=38;5;178:*.yaml=38;5;178:*.yml=38;5;178:*.ini=38;5;178:*.conf=38;5;178:*.env=38;5;178:*.lock=90'
+    lsc+=':*.md=97:*.txt=37:*.pdf=91:*.doc=94:*.docx=94:*.xls=92:*.xlsx=92:*.csv=92'
+    lsc+=':*.png=95:*.jpg=95:*.jpeg=95:*.gif=95:*.svg=95:*.webp=95:*.ico=95'
+    lsc+=':*.mp4=38;5;141:*.mkv=38;5;141:*.webm=38;5;141:*.mov=38;5;141:*.mp3=38;5;105:*.wav=38;5;105:*.flac=38;5;105'
+    lsc+=':*.zip=01;91:*.tar=01;91:*.gz=01;91:*.xz=01;91:*.7z=01;91:*.rar=01;91:*.deb=01;91:*.iso=01;91'
+    lsc+=':*.log=90:*.bak=90:*.tmp=90:*.swp=90'
+    LS_COLORS="$lsc" command tree -aCF --dirsfirst -hpD --timefmt '%Y-%m-%d %H:%M' \
+        -I '.git|node_modules|__pycache__|.venv|.cache' "$@" |
+    perl -pe '
+        BEGIN { @t = localtime; $today = sprintf "%04d-%02d-%02d", $t[5]+1900, $t[4]+1, $t[3]; $yr = $t[5]+1900 }
+        s/^(?!\s*[\d.])([^\[\e\n]+)/\e[90m$1\e[0m/;
+        s{\[([-dlcbps])([-rwxsStT]{9}) +?(\s*[\d.]+)([KMGTPE]?) (\d{4})(-\d\d-\d\d) (\d\d:\d\d)\]}{
+            my ($ty,$pm,$n,$u,$y,$md,$hm) = ($1,$2,$3,$4,$5,$6,$7);
+            $pm =~ s/(r)/\e[33m$1/g; $pm =~ s/(w)/\e[31m$1/g; $pm =~ s/([xsStT])/\e[32m$1/g; $pm =~ s/(-)/\e[90m$1/g;
+            my $tc = $ty eq "d" ? "\e[1;31m" : $ty eq "l" ? "\e[1;36m" : "\e[90m";
+            my $sc = $u eq "" ? "\e[90m" : $u eq "K" ? "\e[32m" : $u eq "M" ? "\e[33m" : "\e[1;31m";
+            my $d = "$y$md";
+            my $dc = $d eq $today ? "\e[1;96m" : $y == $yr ? "\e[36m" : "\e[2;34m";
+            "\e[90m[$tc$ty\e[0m$pm \e[0m$sc$n$u\e[0m $dc$d $hm\e[90m]\e[0m"
+        }e;
+        s/^(?=\s*[\d.])(.*director.*)$/\e[1;35m$1\e[0m/;
+    '
+}
 alias process='ps -ef | grep'
 alias biggestFile='find . -type f -exec du -h {} + | sort -hr | head -20'
 alias du='du -h '

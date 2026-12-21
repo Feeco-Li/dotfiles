@@ -42,7 +42,7 @@ alias clear='clear && tmux clear-history'
 alias t='btop'
 # tree: colorful tree -- red dirs, colored perms/size/date, files colored by extension
 #   size: B grey, K green, M yellow, G+ red
-#   extra args pass through, e.g.  tree -L 2   tree --du   tree --gitignore
+#   depth defaults to 2 levels; extra args pass through, e.g.  ls -L 3   ls --du   ls --gitignore
 unalias ls 2>/dev/null
 function ls {
     local lsc='rs=0:di=01;31:ln=01;36:or=01;31;40:ex=01;32:fi=0'
@@ -56,7 +56,7 @@ function ls {
     lsc+=':*.mp4=38;5;141:*.mkv=38;5;141:*.webm=38;5;141:*.mov=38;5;141:*.mp3=38;5;105:*.wav=38;5;105:*.flac=38;5;105'
     lsc+=':*.zip=01;91:*.tar=01;91:*.gz=01;91:*.xz=01;91:*.7z=01;91:*.rar=01;91:*.deb=01;91:*.iso=01;91'
     lsc+=':*.log=90:*.bak=90:*.tmp=90:*.swp=90'
-    LS_COLORS="$lsc" command tree -aCF --dirsfirst -hp \
+    LS_COLORS="$lsc" command tree -aCF --dirsfirst -hp -L 2 \
         -I '.git|node_modules|__pycache__|.venv|.cache' "$@" |
     perl -pe '
         s/^(?!\s*[\d.])([^\[\e\n]+)/\e[90m$1\e[0m/;

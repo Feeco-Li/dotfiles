@@ -71,7 +71,7 @@ function ls {
         -I '.git|node_modules|__pycache__|.venv|.cache' "${args[@]}" |
     LS_BARS="$bars" LS_DU_TIMEOUT="$du_timeout" perl -MFile::Temp=tempfile -e '
         my @len = split " ", $ENV{LS_BARS};
-        my (@rows, @path, @top, %size);
+        my (@rows, @path, @roots, @top, %size);
         my $max = 0;
         while (my $line = <STDIN>) {
             chomp $line;
@@ -84,16 +84,29 @@ function ls {
             utf8::decode($bar);
             my @seg = $bar =~ /(.{4})/g;
             my $r = { seg => \@seg, ty => $ty, size => "$n$u", name => $name };
-            if ($ty eq "d") {
+            if ($ty eq "d" || !@seg) {
                 # rebuild the real path from the names above this line
                 (my $p = $name) =~ s/\e\[[\d;]*m//g;
+                $p =~ s{(?: -> .*|@)$}{} if $ty eq "l";
                 $p =~ s{(?<=.)/$}{};
                 $p = "$path[$#seg]/$p" if @seg && $p !~ m{/};
                 $path[@seg] = $r->{path} = $p;
+                push @roots, $p if !@seg;
                 push @top, $p if @seg == 1;
                 $max = @seg if @seg > $max;
             }
             push @rows, $r;
+        }
+        # the total also needs what tree does not list: top-level files, and hidden/ignored directories
+        my ($total, $partial, %seen) = (0, 0, map { $_ => 1 } @top);
+        for my $root (@roots) {
+            opendir(my $dh, $root) or next;
+            for my $e (grep { $_ ne "." && $_ ne ".." } readdir $dh) {
+                my $p = "$root/$e";
+                my @st = lstat $p or next;
+                if (-d _) { push @top, $p unless $seen{$p}++ }
+                elsif (-f _ || -l _) { $total += $st[7] }
+            }
         }
         if (@top) {
             # one du per top directory, a few at a time; line buffering keeps their output apart
@@ -102,18 +115,24 @@ function ls {
             close $fh;
             open(STDERR, ">", "/dev/null");
             open(my $du, "-|", "timeout", $ENV{LS_DU_TIMEOUT}, "xargs", "-0", "-a", $list, "-P", 8, "-n", 1,
-                "stdbuf", "-oL", "du", "-xb", "-d", $max - 1, "--");
+                "stdbuf", "-oL", "du", "-xb", "-d", $max > 1 ? $max - 1 : 0, "--");
             while (<$du>) { $size{$2} = $1 if /^(\d+)\t(.*)$/ }
             close $du;
+            for (@top) { defined $size{$_} ? ($total += $size{$_}) : ($partial = 1) }
         }
         sub human {
             my ($n, $i) = (shift, 0);
             while ($n >= 1024 && $i < 6) { $n /= 1024; $i++ }
             return $i ? sprintf($n < 10 ? "%.1f%s" : "%.0f%s", $n, substr(" KMGTPE", $i, 1)) : $n;
         }
+        # move the "N directories, M files" summary from the end to the top, in cyan, with the total size
+        if (@rows && !$rows[-1]{seg} && $rows[-1]{text} =~ /^\s*\d.*director/) {
+            my $sum = pop @rows;
+            pop @rows if @rows && !$rows[-1]{seg} && $rows[-1]{text} eq "";
+            print "\e[1;36m$sum->{text}, ", ($partial ? "at least " : ""), human($total), ($total < 1024 ? "B" : ""), " total\e[0m\n\n";
+        }
         for my $r (@rows) {
             if (!$r->{seg}) {
-                $r->{text} =~ s/^(?=\s*[\d.])(.*director.*)$/\e[1;35m$1\e[0m/;
                 print "$r->{text}\n";
                 next;
             }

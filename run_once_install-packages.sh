@@ -355,6 +355,20 @@ else
     install_deb_from_url "https://dldir1v6.qq.com/weixin/Universal/Linux/WeChatLinux_x86_64.deb" "WeChat"
 fi
 
+# Fonts: Symbols Nerd Font supplies the icons (yazi, neovim, ...) as a
+# fallback, so any main terminal font can be used
+print_header "Fonts"
+if fc-list | grep -q "Symbols Nerd Font"; then
+    echo -e "${GREEN}✓${NC} Symbols Nerd Font is already installed"
+else
+    echo -e "${YELLOW}→${NC} Installing Symbols Nerd Font..."
+    FONT_DIR="$HOME/.local/share/fonts/NerdFontsSymbolsOnly"
+    mkdir -p "$FONT_DIR"
+    curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/NerdFontsSymbolsOnly.tar.xz \
+        | tar -xJ -C "$FONT_DIR" \
+        && fc-cache -f "$FONT_DIR"
+fi
+
 # PDF viewer
 print_header "PDF Viewer"
 

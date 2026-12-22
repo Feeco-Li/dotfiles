@@ -40,12 +40,12 @@ alias s='cdf'
 alias ss='cdf && yazi'
 alias clear='clear && tmux clear-history'
 alias t='btop'
-# tree: colorful tree -- red dirs, colored perms/size/date, files colored by extension
+# tree: colorful tree -- files first (size + name, colored by extension), then orange dirs; bar length set per level
 #   size: B grey, K green, M yellow, G+ red
-#   depth defaults to 2 levels; extra args pass through, e.g.  ls -L 3   ls --du   ls --gitignore
+#   depth defaults to 2 levels; extra args pass through, e.g.  ls -L 3   ls --gitignore
 unalias ls 2>/dev/null
 function ls {
-    local lsc='rs=0:di=01;31:ln=01;36:or=01;31;40:ex=01;32:fi=0'
+    local lsc='rs=0:di=01;38;5;208:ln=01;36:or=01;31;40:ex=01;32:fi=0'
     lsc+=':*.sh=32:*.bash=32:*.zsh=32:*.fish=32'
     lsc+=':*.py=33:*.rs=38;5;208:*.go=36:*.c=34:*.h=34:*.cpp=34:*.hpp=34:*.java=38;5;166'
     lsc+=':*.js=93:*.mjs=93:*.cjs=93:*.ts=94:*.tsx=94:*.jsx=93:*.vue=92:*.svelte=38;5;202'
@@ -56,19 +56,85 @@ function ls {
     lsc+=':*.mp4=38;5;141:*.mkv=38;5;141:*.webm=38;5;141:*.mov=38;5;141:*.mp3=38;5;105:*.wav=38;5;105:*.flac=38;5;105'
     lsc+=':*.zip=01;91:*.tar=01;91:*.gz=01;91:*.xz=01;91:*.7z=01;91:*.rar=01;91:*.deb=01;91:*.iso=01;91'
     lsc+=':*.log=90:*.bak=90:*.tmp=90:*.swp=90'
-    LS_COLORS="$lsc" command tree -aCF --dirsfirst -hp -L 2 \
-        -I '.git|node_modules|__pycache__|.venv|.cache' "$@" |
-    perl -pe '
-        s/^(?!\s*[\d.])([^\[\e\n]+)/\e[90m$1\e[0m/;
-        s{\[([-dlcbps])([-rwxsStT]{9}) +?(\s*[\d.]+)([KMGTPE]?)\]}{
-            my ($ty,$pm,$n,$u) = ($1,$2,$3,$4);
-            $pm =~ s/(r)/\e[33m$1/g; $pm =~ s/(w)/\e[31m$1/g; $pm =~ s/([xsStT])/\e[32m$1/g; $pm =~ s/(-)/\e[90m$1/g;
-            my $tc = $ty eq "d" ? "\e[1;31m" : $ty eq "l" ? "\e[1;36m" : "\e[90m";
-            my $sc = $u eq "" ? "\e[90m" : $u eq "K" ? "\e[32m" : $u eq "M" ? "\e[33m" : "\e[1;31m";
-            "\e[90m[$tc$ty\e[0m$pm \e[0m$sc$n$u\e[90m]\e[0m"
-        }e;
-        s/^(?=\s*[\d.])(.*director.*)$/\e[1;35m$1\e[0m/;
-    '
+    # horizontal bar length per level: 1st level, 2nd level, ... (the last value repeats for deeper levels)
+    local bars='5 20'
+    # directory sizes come from du (tree --du ignores everything below -L); after this many
+    # seconds, directories that are still being counted show "?"
+    local du_timeout=2
+    # --du is always on now, so drop it if given
+    local a args=()
+    for a in "$@"; do [[ $a == --du ]] || args+=("$a"); done
+    # page through less only in a terminal; -R keeps colors, -F exits if it fits on one screen
+    local pager=(cat)
+    [[ -t 1 ]] && pager=(less -RF)
+    LS_COLORS="$lsc" command tree -aCF --filesfirst -hp -L 2 \
+        -I '.git|node_modules|__pycache__|.venv|.cache' "${args[@]}" |
+    LS_BARS="$bars" LS_DU_TIMEOUT="$du_timeout" perl -MFile::Temp=tempfile -e '
+        my @len = split " ", $ENV{LS_BARS};
+        my (@rows, @path, @top, %size);
+        my $max = 0;
+        while (my $line = <STDIN>) {
+            chomp $line;
+            if ($line !~ m{^([^\[\e\n]*)\[([-dlcbps])[-rwxsStT]{9} +?(\s*[\d.]+)([KMGTPE]?)\]  (.*)}) {
+                push @rows, { text => $line };
+                next;
+            }
+            my ($bar,$ty,$n,$u,$name) = ($1,$2,$3,$4,$5);
+            $n =~ s/^\s+//;
+            utf8::decode($bar);
+            my @seg = $bar =~ /(.{4})/g;
+            my $r = { seg => \@seg, ty => $ty, size => "$n$u", name => $name };
+            if ($ty eq "d") {
+                # rebuild the real path from the names above this line
+                (my $p = $name) =~ s/\e\[[\d;]*m//g;
+                $p =~ s{(?<=.)/$}{};
+                $p = "$path[$#seg]/$p" if @seg && $p !~ m{/};
+                $path[@seg] = $r->{path} = $p;
+                push @top, $p if @seg == 1;
+                $max = @seg if @seg > $max;
+            }
+            push @rows, $r;
+        }
+        if (@top) {
+            # one du per top directory, a few at a time; line buffering keeps their output apart
+            my ($fh, $list) = tempfile(UNLINK => 1);
+            print $fh map { "$_\0" } @top;
+            close $fh;
+            open(STDERR, ">", "/dev/null");
+            open(my $du, "-|", "timeout", $ENV{LS_DU_TIMEOUT}, "xargs", "-0", "-a", $list, "-P", 8, "-n", 1,
+                "stdbuf", "-oL", "du", "-xb", "-d", $max - 1, "--");
+            while (<$du>) { $size{$2} = $1 if /^(\d+)\t(.*)$/ }
+            close $du;
+        }
+        sub human {
+            my ($n, $i) = (shift, 0);
+            while ($n >= 1024 && $i < 6) { $n /= 1024; $i++ }
+            return $i ? sprintf($n < 10 ? "%.1f%s" : "%.0f%s", $n, substr(" KMGTPE", $i, 1)) : $n;
+        }
+        for my $r (@rows) {
+            if (!$r->{seg}) {
+                $r->{text} =~ s/^(?=\s*[\d.])(.*director.*)$/\e[1;35m$1\e[0m/;
+                print "$r->{text}\n";
+                next;
+            }
+            # tree draws every level 4 chars wide; redraw each one at its own bar length,
+            # with parent levels 7 wider (size column) so children hang under the parent name
+            my @seg = @{$r->{seg}};
+            my $bar = "";
+            for my $k (0..$#seg) {
+                my $len = $len[$k < @len ? $k : -1];
+                my $c = substr($seg[$k], 0, 1);
+                $bar .= $k == $#seg ? $c . substr($seg[$k], 1, 1) x $len . " " : $c . " " x ($len + 8);
+            }
+            utf8::encode($bar);
+            $bar = "\e[90m$bar\e[0m" if length $bar;
+            my $sz = $r->{size};
+            $sz = defined $size{$r->{path}} ? human($size{$r->{path}}) : "?" if $r->{ty} eq "d";
+            my $sc = $sz =~ /K$/ ? "\e[32m" : $sz =~ /M$/ ? "\e[33m" : $sz =~ /[GTPE]$/ ? "\e[1;31m" : "\e[90m";
+            my $col = $r->{ty} eq "d" && !@seg ? "" : $sc . sprintf("%5s", $sz) . "\e[0m  ";
+            print "$bar$col$r->{name}\n";
+        }
+    ' | command "${pager[@]}"
 }
 alias process='ps -ef | grep'
 alias biggestFile='find . -type f -exec du -h {} + | sort -hr | head -20'

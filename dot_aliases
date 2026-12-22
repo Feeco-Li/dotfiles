@@ -47,17 +47,19 @@ unalias ls 2>/dev/null
 function ls {
     local lsc='rs=0:di=01;38;5;208:ln=01;36:or=01;31;40:ex=01;32:fi=0'
     lsc+=':*.sh=32:*.bash=32:*.zsh=32:*.fish=32'
-    lsc+=':*.py=33:*.rs=38;5;208:*.go=36:*.c=34:*.h=34:*.cpp=34:*.hpp=34:*.java=38;5;166'
-    lsc+=':*.js=93:*.mjs=93:*.cjs=93:*.ts=94:*.tsx=94:*.jsx=93:*.vue=92:*.svelte=38;5;202'
-    lsc+=':*.html=38;5;202:*.css=35:*.scss=35'
-    lsc+=':*.json=38;5;178:*.toml=38;5;178:*.yaml=38;5;178:*.yml=38;5;178:*.ini=38;5;178:*.conf=38;5;178:*.env=38;5;178:*.lock=90'
+    lsc+=':*.py=33:*.rs=38;5;174:*.go=36:*.c=38;5;75:*.h=38;5;75:*.cpp=38;5;75:*.hpp=38;5;75:*.java=38;5;167'
+    lsc+=':*.js=93:*.mjs=93:*.cjs=93:*.ts=94:*.tsx=94:*.jsx=93:*.vue=92:*.svelte=38;5;204'
+    lsc+=':*.html=38;5;204:*.css=35:*.scss=35'
+    lsc+=':*.json=38;5;180:*.toml=38;5;180:*.yaml=38;5;180:*.yml=38;5;180:*.ini=38;5;180:*.conf=38;5;180:*.env=38;5;180:*.lock=38;5;245'
     lsc+=':*.md=97:*.txt=37:*.pdf=91:*.doc=94:*.docx=94:*.xls=92:*.xlsx=92:*.csv=92'
     lsc+=':*.png=95:*.jpg=95:*.jpeg=95:*.gif=95:*.svg=95:*.webp=95:*.ico=95'
     lsc+=':*.mp4=38;5;141:*.mkv=38;5;141:*.webm=38;5;141:*.mov=38;5;141:*.mp3=38;5;105:*.wav=38;5;105:*.flac=38;5;105'
     lsc+=':*.zip=01;91:*.tar=01;91:*.gz=01;91:*.xz=01;91:*.7z=01;91:*.rar=01;91:*.deb=01;91:*.iso=01;91'
-    lsc+=':*.log=90:*.bak=90:*.tmp=90:*.swp=90'
+    lsc+=':*.log=38;5;245:*.bak=38;5;245:*.tmp=38;5;245:*.swp=38;5;245'
     # horizontal bar length per level: 1st level, 2nd level, ... (the last value repeats for deeper levels)
     local bars='5 20'
+    # line color per level, same rule: pink, then dark gray
+    local bar_colors='38;5;175 38;5;238'
     # directory sizes come from du (tree --du ignores everything below -L); after this many
     # seconds, directories that are still being counted show "?"
     local du_timeout=2
@@ -69,8 +71,9 @@ function ls {
     [[ -t 1 ]] && pager=(less -RF)
     LS_COLORS="$lsc" command tree -aCF --filesfirst -hp -L 2 \
         -I '.git|node_modules|__pycache__|.venv|.cache' "${args[@]}" |
-    LS_BARS="$bars" LS_DU_TIMEOUT="$du_timeout" perl -MFile::Temp=tempfile -e '
+    LS_BARS="$bars" LS_BAR_COLORS="$bar_colors" LS_DU_TIMEOUT="$du_timeout" perl -MFile::Temp=tempfile -e '
         my @len = split " ", $ENV{LS_BARS};
+        my @color = split " ", $ENV{LS_BAR_COLORS};
         my (@rows, @path, @roots, @top, %size);
         my $max = 0;
         while (my $line = <STDIN>) {
@@ -143,13 +146,15 @@ function ls {
             for my $k (0..$#seg) {
                 my $len = $len[$k < @len ? $k : -1];
                 my $c = substr($seg[$k], 0, 1);
-                $bar .= $k == $#seg ? $c . substr($seg[$k], 1, 1) x $len . " " : $c . " " x ($len + 8);
+                my $part = $k == $#seg ? $c . substr($seg[$k], 1, 1) x $len . " " : $c . " " x ($len + 8);
+                # first level uses heavy lines
+                $part =~ tr/\x{2500}\x{2502}\x{251c}\x{2514}/\x{2501}\x{2503}\x{2523}\x{2517}/ if $k == 0;
+                $bar .= "\e[" . $color[$k < @color ? $k : -1] . "m$part\e[0m";
             }
             utf8::encode($bar);
-            $bar = "\e[90m$bar\e[0m" if length $bar;
             my $sz = $r->{size};
             $sz = defined $size{$r->{path}} ? human($size{$r->{path}}) : "?" if $r->{ty} eq "d";
-            my $sc = $sz =~ /K$/ ? "\e[32m" : $sz =~ /M$/ ? "\e[33m" : $sz =~ /[GTPE]$/ ? "\e[1;31m" : "\e[90m";
+            my $sc = $sz =~ /K$/ ? "\e[32m" : $sz =~ /M$/ ? "\e[33m" : $sz =~ /[GTPE]$/ ? "\e[1;31m" : "\e[38;5;245m";
             my $col = $r->{ty} eq "d" && !@seg ? "" : $sc . sprintf("%5s", $sz) . "\e[0m  ";
             print "$bar$col$r->{name}\n";
         }

@@ -1902,9 +1902,12 @@ PYEOF
 #  MEDIA & YOUTUBE
 #=======================================================================
 # Aliases for downloading media and playing audio.
+# yt-dlp defaults for every command below: Node solves YouTube's JS challenges, and Chrome
+# cookies (key in GNOME Keyring, not auto-detected under awesome) get past the bot check.
+alias yt-dlp='yt-dlp --js-runtimes node --cookies-from-browser chrome+gnomekeyring'
 alias youtubesubtitle='yt-dlp --sub-lang en --convert-subs srt --write-sub --skip-download'
 alias youtube='yt-dlp --no-playlist -o "%(title)s.%(ext)s"'
-alias youtubechannelrelease='yt-dlp -x --audio-format mp3 -c --write-info-json -o "%(uploader)s/[%(upload_date>%Y)s] %(album,playlist_title)s/%(track_number,playlist_index)02d - %(title)s.%(ext)s" --add-metadata --embed-thumbnail --yes-playlist '
+alias youtubechannelrelease='uv tool upgrade yt-dlp; yt-dlp -x --audio-format mp3 -c --write-info-json -o "%(uploader)s/[%(upload_date>%Y)s] %(album,playlist_title)s/%(track_number,playlist_index)02d - %(title)s.%(ext)s" --add-metadata --embed-thumbnail --yes-playlist'
 youtubeplayliststartfrom() {
     yt-dlp -o "%(uploader)s/[%(upload_date>%Y)s] %(playlist_title)s/%(playlist_index)02d - %(title)s.%(ext)s" \
         --add-metadata --embed-thumbnail --write-info-json --yes-playlist \

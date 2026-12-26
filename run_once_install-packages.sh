@@ -396,7 +396,6 @@ install_uv vimiv
 install_uv ty                     
 install_uv ruff                     
 install_uv yt-dlp
-install_uv frogmouth
 
 # Install cargo (rust package manager)
 if command_exists cargo; then
@@ -425,6 +424,7 @@ install_cargo cargo-audit
 install_cargo yazi-build
 install_cargo wifitui
 install_cargo bookokrat
+install_cargo ink-md
 
 # Claude code Installation for Debian
 print_header "Claude Code"

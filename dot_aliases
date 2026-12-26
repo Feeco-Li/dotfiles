@@ -303,12 +303,18 @@ alias picture='cd /home/feeco/Pictures && yazi'
 #=======================================================================
 # Fuzzy search for files, history, and marked directories.
 cdf() {
-   cd ~
-   local file
-   local dir
-   file=$(fzf +m -q "$1") && dir=$(dirname "$file") 
-   cd "$dir"
-   pwd
+   # search file names + content inside a folder (default: current), then cd to the match's folder
+   local dir="${1:-.}" pick search
+   # name matches first, then content matches from the files with the most matching lines
+   search='[ -z {q} ] || { rg --files . | rg -S -- {q} | sort | sed "s/$/:1:[name match]/"
+      rg -S -n --no-heading --max-columns=200 --max-columns-preview -- {q} . |
+         awk -F: "{ n[\$1]++; f[NR] = \$1; l[NR] = \$0 } END { for (i = 1; i <= NR; i++) print n[f[i]] \"\t\" f[i] \"\t\" l[i] }" |
+         sort -s -t "$(printf "\t")" -k1,1nr -k2,2 | cut -f3-; }'
+   pick=$(cd "$dir" && : | fzf --disabled --delimiter=: \
+      --bind "change:reload:sleep 0.1; $search" \
+      --preview 'batcat --color=always --style=numbers --highlight-line {2} -- {1}' \
+      --preview-window 'down,50%,+{2}/2') || return
+   cd "$dir/$(dirname "${pick%%:*}")" && pwd
 }
 
 # find available commands from .bashrc .alias and command history

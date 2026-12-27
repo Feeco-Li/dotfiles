@@ -1927,12 +1927,11 @@ youtubedownloadmp3() {
         read -r -p "▶ URL: " url
         [ -z "$url" ] && return 1
     fi
-    local music_dir="$HOME/Music"
     mkdir -p "$music_dir"
     yt-dlp -x --audio-format mp3 --audio-quality 0 \
         --add-metadata --embed-thumbnail \
         --no-playlist \
-        -o "$music_dir/%(title)s.%(ext)s" \
+        -o "./%(title)s.%(ext)s" \
         "$url"
 }
 

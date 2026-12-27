@@ -45,6 +45,8 @@ local function set_diagnostic_highlights()
   vim.api.nvim_set_hl(0, "DiagnosticUnderlineWarn", { underdouble = true, sp = "#ff8800" })
   vim.api.nvim_set_hl(0, "DiagnosticUnderlineInfo", { underdouble = true, sp = "#4fc1ff" })
   vim.api.nvim_set_hl(0, "DiagnosticUnderlineHint", { underdouble = true, sp = "#10b981" })
+  -- Inlay hints: own background, so they stay readable on a transparent terminal
+  vim.api.nvim_set_hl(0, "LspInlayHint", { fg = "#ffffcc", bg = "#333333", bold = true })
 end
 set_diagnostic_highlights()
 

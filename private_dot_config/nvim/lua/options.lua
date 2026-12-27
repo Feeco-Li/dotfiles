@@ -45,13 +45,6 @@ local function set_diagnostic_highlights()
   vim.api.nvim_set_hl(0, "DiagnosticUnderlineWarn", { underdouble = true, sp = "#ff8800" })
   vim.api.nvim_set_hl(0, "DiagnosticUnderlineInfo", { underdouble = true, sp = "#4fc1ff" })
   vim.api.nvim_set_hl(0, "DiagnosticUnderlineHint", { underdouble = true, sp = "#10b981" })
-  -- Diagnostic float window: white bg, black text, red for errors
-  vim.api.nvim_set_hl(0, "DiagnosticFloatNormal", { bg = "#ffffff", fg = "#000000" })
-  vim.api.nvim_set_hl(0, "DiagnosticFloatBorder", { bg = "#ffffff", fg = "#888888" })
-  vim.api.nvim_set_hl(0, "DiagnosticFloatError", { bg = "#ffffff", fg = "#cc0000", bold = true })
-  vim.api.nvim_set_hl(0, "DiagnosticFloatWarn", { bg = "#ffffff", fg = "#cc6600", bold = true })
-  vim.api.nvim_set_hl(0, "DiagnosticFloatInfo", { bg = "#ffffff", fg = "#000000" })
-  vim.api.nvim_set_hl(0, "DiagnosticFloatHint", { bg = "#ffffff", fg = "#000000" })
 end
 set_diagnostic_highlights()
 

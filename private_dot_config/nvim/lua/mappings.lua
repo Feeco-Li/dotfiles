@@ -157,34 +157,6 @@ map("n", "<Esc>", function()
   end
 end, { desc = "close floating windows, clear search highlight" })
 
--- Jump between diagnostics
-vim.keymap.del("n", "]d")
-vim.keymap.del("n", "[d")
-local function goto_diagnostic(next)
-  -- Close any existing float first
-  for _, win in ipairs(vim.api.nvim_list_wins()) do
-    if vim.api.nvim_win_get_config(win).relative ~= "" then
-      pcall(vim.api.nvim_win_close, win, true)
-    end
-  end
-  local goto_fn = next and vim.diagnostic.goto_next or vim.diagnostic.goto_prev
-  goto_fn { float = false }
-  vim.schedule(function()
-    local _, winnr = vim.diagnostic.open_float { border = "rounded" }
-    if winnr then
-      vim.wo[winnr].winhighlight =
-        "Normal:DiagnosticFloatNormal,FloatBorder:DiagnosticFloatBorder,DiagnosticError:DiagnosticFloatError,DiagnosticWarn:DiagnosticFloatWarn,DiagnosticInfo:DiagnosticFloatInfo,DiagnosticHint:DiagnosticFloatHint"
-    end
-  end)
-end
-
-map("n", "<A-S-n>", function()
-  goto_diagnostic(true)
-end, { desc = "jump to next diagnostic" })
-map("n", "<A-S-b>", function()
-  goto_diagnostic(false)
-end, { desc = "jump to previous diagnostic" })
-
 -- Toggle comment visibility: hide/show all comments in the current buffer
 local _comment_folds_active = {}  -- keyed by bufnr
 

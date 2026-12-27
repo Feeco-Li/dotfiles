@@ -128,11 +128,6 @@ map({ "n", "i", "v" }, "<A-e>", "<Cmd>NvimTreeFocus<CR>", {
   silent = true,
 })
 
--- window nav: same as <C-h>/<C-l>, for testing whether Alt+punctuation
--- reaches Neovim through this terminal/tmux setup
-map("n", "<A-;>", "<C-w>h", { desc = "switch window left" })
-map("n", "<A-'>", "<C-w>l", { desc = "switch window right" })
-
 -- Copy all diagnostics on the current line to the system clipboard
 map("n", "<leader><Space>", function()
   local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1

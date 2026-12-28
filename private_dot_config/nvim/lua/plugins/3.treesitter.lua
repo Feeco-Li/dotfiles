@@ -10,7 +10,11 @@ return {
   opts = {
     install_dir = vim.fn.stdpath "data" .. "/site",
   },
-  config = function(_, opts)
+  config = function(plugin, opts)
+    -- Use the highlight rules bundled with the plugin. Its installer would normally
+    -- copy them into install_dir, but that needs `tree-sitter-cli`, which isn't installed.
+    vim.opt.rtp:append(plugin.dir .. "/runtime")
+
     require("nvim-treesitter").setup(opts)
     require("nvim-treesitter").install {
       "vim",

@@ -1,7 +1,4 @@
 local servers = {
-  html = {},
-  awk_ls = {},
-  bashls = {},
   ty = {},
   ruff = {},
   rust_analyzer = {

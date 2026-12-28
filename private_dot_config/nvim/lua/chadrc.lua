@@ -20,9 +20,9 @@ M.base46 = {
     CursorLine = { bg = "#4D4D4D" },
     CursorColumn = { bg = "#333333" },
     -- change comment color in neovim globally
-    Comment = { fg = "#ffffcc" },
-    -- Changes color of comments when Treesitter is active, only in this approach, .tsx file comments color will take effect as well, otherwise, .tsx file comment stay the black instead of light yellow
-    ["@comment"] = { fg = "#ffffcc" },
+    Comment = { fg = "#ff3333" },
+    -- Changes color of comments when Treesitter is active, only in this approach, .tsx file comments color will take effect as well, otherwise, .tsx file comment stay the black instead of the custom color
+    ["@comment"] = { fg = "#ff3333" },
     Search = { bg = "#ffff00" },
     TbBufOn = { fg = "#ffff00" },
     TbBufOff = { fg = "#ffffff" },

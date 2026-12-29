@@ -1984,17 +1984,27 @@ youtubedownloadmp3() {
 # shell that made it is gone, or by hand with `rm` otherwise.
 add() {
     if [ $# -eq 0 ]; then
-        echo "usage: add <path-to-file>" >&2
+        echo "usage: add <path-to-file | ChatGPT or Gemini share link>" >&2
         return 1
     fi
 
     local src="$*"
+    local repo="$HOME/Documents/youtube"
+    local tmp=""
+    # A share link is first saved as a Markdown file named after the chat's
+    # title; from there on it is handled exactly like a file.
+    if [[ "$src" == http://* || "$src" == https://* ]]; then
+        tmp=$(mktemp -d) || return 1
+        if ! src=$(python3 "$repo/scripts/fetch-chat.py" "$src" "$tmp"); then
+            rm -rf -- "$tmp"
+            return 1
+        fi
+    fi
     if [ ! -f "$src" ]; then
         echo "add: no such file: $src" >&2
         return 1
     fi
 
-    local repo="$HOME/Documents/youtube"
     local youtube_content="$repo/content"
     local base slug date dest_dir
     base=$(basename "$src")
@@ -2005,6 +2015,7 @@ add() {
 
     if [ -e "$dest_dir" ]; then
         echo "add: $dest_dir already exists" >&2
+        [ -n "$tmp" ] && rm -rf -- "$tmp"
         return 1
     fi
 
@@ -2016,6 +2027,7 @@ add() {
         if [ -n "$lock_pid" ] && kill -0 "$lock_pid" 2>/dev/null; then
             echo "add: a ship-video session looks like it's already running in $repo (shell pid $lock_pid)" >&2
             echo "     wait for it to finish, or if you're sure it's gone: rm $lock" >&2
+            [ -n "$tmp" ] && rm -rf -- "$tmp"
             return 1
         fi
         echo "add: stale lock at $lock (owning shell is gone) -- clearing it" >&2
@@ -2025,6 +2037,7 @@ add() {
 
     mkdir -p "$dest_dir"
     mv -- "$src" "$dest_dir/source.md"
+    [ -n "$tmp" ] && rm -rf -- "$tmp"
     echo "Created $dest_dir/source.md"
 
     ( cd "$repo" && claude --dangerously-skip-permissions \
